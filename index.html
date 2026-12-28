@@ -1102,6 +1102,21 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
 @media (max-width:640px){.pedir{padding:70px 0 80px}.pedido{grid-template-columns:minmax(0,1fr);padding:26px 20px;gap:16px}.pedido .btn{width:100%}}
 .faixa-item .lg{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px var(--creme);flex:none;background:var(--creme) url(midia/parceiros/logos.jpg) 0 0/500% auto}
 @media (max-width:640px){.faixa-item .lg{width:84px;height:84px}}
+/* 5 melhores vídeos em uma linha */
+.quatro .dest-lista{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1060px;gap:30px}
+@media (max-width:900px){.quatro .dest-lista{display:flex;flex-wrap:wrap;justify-content:center;gap:30px 28px}.quatro .dest-lista>.card{flex:0 0 calc((100% - 56px)/3)}}
+@media (max-width:640px){.quatro .dest-lista{gap:26px}.quatro .dest-lista>.card{flex:0 0 calc((100% - 26px)/2)}}
+/* seta para os próximos vídeos */
+.fila{position:relative;max-width:884px;margin:0 auto}
+@media (min-width:641px){.polas.varias{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 102px)/4);justify-content:start;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:14px 12px 26px;scrollbar-width:none}.polas.varias::-webkit-scrollbar{display:none}.polas.varias .pola{scroll-snap-align:start}}
+.seta{position:absolute;top:38%;width:48px;height:48px;border-radius:50%;border:0;background:var(--terracota);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -10px rgba(43,36,30,.7);transition:transform .2s;z-index:3}
+.seta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.seta:hover{transform:scale(1.08)}.seta:focus-visible{outline:3px solid var(--oliva);outline-offset:3px}
+.seta:disabled{visibility:hidden}
+.seta-ant{left:-58px}.seta-prox{right:-58px}
+.fila-conta{text-align:center;margin:6px 0 0;font-family:var(--texto);font-weight:600;font-size:15px;letter-spacing:.12em}
+@media (max-width:1040px){.seta-ant{left:-6px}.seta-prox{right:-6px}}
+@media (max-width:640px){.polas.varias{scroll-padding:0 16px}.polas.varias .pola{scroll-snap-align:start}.seta{width:42px;height:42px;top:34%}.seta-ant{left:-10px}.seta-prox{right:-10px}.fila-conta{display:none}}
 </style>
 <!-- Umami: conta as visitas do site no ar (a prévia no computador não conta) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="85ef8832-03af-49fb-b134-4ed2811703c3" data-domains="euamaindica.github.io"></script>
@@ -1665,7 +1680,7 @@ function montarVideos(D) {
     const b = e.target.closest('.etiq'); if (b) mostrarNicho(document.querySelector('.linha[aria-selected="true"]').dataset.slug, b.dataset.slug);
   });
   // link direto: ?c=gastronomia ou ?c=beleza
-  const c = slug(new URLSearchParams(location.search).get('c') || '');
+  const pedido = slug(new URLSearchParams(location.search).get('c') || ''), c = pedido === 'viagem' ? 'hospedagens' : pedido; // o nicho já se chamou Viagem
   const dono = D.nichos.find(n => slug(n.nome) === c || (n.subnichos || []).some(s => slug(s.nome) === c));
   mostrarNicho(slug((dono || D.nichos[0]).nome), c);
   if (dono) setTimeout(() => document.getElementById('nichos').scrollIntoView(), 150);
@@ -1685,9 +1700,43 @@ function mostrarNicho(s, sub) {
   con.innerHTML = subs.map(x => `<button class="etiq" aria-pressed="${x === atual}" data-slug="${slug(x.nome)}">${esc(x.nome)}</button>`).join('');
   document.getElementById('destinoNome').textContent = n.nome;
   const painel = document.getElementById('painelNicho');
-  painel.innerHTML = `<div class="polas ${(atual || n).videos.length < 4 ? 'poucos' : ''} ${(atual || n).videos.length < 2 ? 'so-um' : ''}">${(atual || n).videos.map(v => `
-    <article class="pola">${quadro(v)}<p class="card-rot">${esc(v.titulo)}</p><p class="card-loc">${esc(v.local)}</p></article>`).join('')}</div>`;
+  const videos = (atual || n).videos, POR_VEZ = 4, varias = videos.length > POR_VEZ;
+  // do 5º vídeo em diante, a capa só carrega quando está perto de aparecer
+  const capa = (v, i) => varias && i >= POR_VEZ ? quadro(v).replace(/(data-)?src="(https:\/\/www\.instagram[^"]*)"/, 'data-depois="$2"') : quadro(v);
+  painel.innerHTML = `<div class="fila"><div class="polas ${varias ? 'varias' : ''} ${videos.length < 4 ? 'poucos' : ''} ${videos.length < 2 ? 'so-um' : ''}">${videos.map((v, i) => `
+    <article class="pola">${capa(v, i)}<p class="card-rot">${esc(v.titulo)}</p><p class="card-loc">${esc(v.local)}</p></article>`).join('')}</div>${varias ? `
+    <button class="seta seta-ant" type="button" aria-label="Vídeos anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="seta seta-prox" type="button" aria-label="Próximos vídeos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="fila-conta" aria-hidden="true"></p>` : ''}</div>`;
+  if (varias) ligarSetas(painel.querySelector('.fila'));
   medir(painel);
+}
+
+// setas para passar os vídeos de um nicho
+function ligarSetas(fila) {
+  const trilho = fila.querySelector('.polas'), itens = [...trilho.children];
+  const ant = fila.querySelector('.seta-ant'), prox = fila.querySelector('.seta-prox'), conta = fila.querySelector('.fila-conta');
+  const passo = () => itens[1].offsetLeft - itens[0].offsetLeft;
+  const cabem = () => Math.max(1, Math.round(trilho.clientWidth / passo()));
+  const olheiro = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const f = e.target.querySelector('iframe[data-depois]');
+    if (f) { f.src = f.dataset.depois; f.removeAttribute('data-depois'); }
+    olheiro.unobserve(e.target);
+  }), { root: trilho, rootMargin: '0px 60px 0px 0px' });
+  itens.forEach(i => olheiro.observe(i));
+  function atualizar() {
+    const fim = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 8, n = cabem(), total = Math.ceil(itens.length / n);
+    ant.disabled = trilho.scrollLeft < 8;
+    prox.disabled = fim;
+    conta.textContent = `${fim ? total : Math.min(total, Math.floor(trilho.scrollLeft / passo() / n + .5) + 1)} / ${total}`;
+  }
+  const andar = s => trilho.scrollBy({ left: s * passo() * cabem(), behavior: semAnimacao ? 'auto' : 'smooth' });
+  ant.addEventListener('click', () => andar(-1));
+  prox.addEventListener('click', () => andar(1));
+  trilho.addEventListener('scroll', atualizar, { passive: true });
+  atualizar();
+  new ResizeObserver(atualizar).observe(trilho);
 }
 
 // vídeo grande
@@ -1742,7 +1791,7 @@ function montarFormulario(c) {
         <option value="">Escolha uma opção</option>
         <option value="Gastronomia">Gastronomia</option>
         <option value="Experiências">Experiências</option>
-        <option value="Viagem">Viagem</option>
+        <option value="Hospedagem">Hospedagem</option>
         <option value="Evento">Evento</option>
         <option value="Outro">Outro</option>
       </select></label>
@@ -1897,12 +1946,13 @@ const DADOS = {
     { nome: "Eletrolar Show", logo: "eletrolar-show" }
   ],
 
-  // Seus 4 melhores vídeos (link do Reel). titulo: nome · local: linha menor
+  // Seus melhores vídeos (link do Reel). titulo: nome · local: linha menor
   destaques: [
     { titulo: "Sugri", local: "Gastronomia", link: "https://www.instagram.com/reel/De13YiXJMRe/" },
     { titulo: "Maremar", local: "Ilhabela", link: "https://www.instagram.com/reel/DRQe2J2jk06/" },
     { titulo: "Cataratas Park", local: "Hotel em Foz do Iguaçu", link: "https://www.instagram.com/reel/DgaOROWpdQh/" },
-    { titulo: "Luz Travel", local: "Agência de turismo", link: "https://www.instagram.com/reel/DgNZAFxObhA/" }
+    { titulo: "Luz Travel", local: "Agência de turismo", link: "https://www.instagram.com/reel/DgNZAFxObhA/" },
+    { titulo: "Festival da Porsche", local: "Interlagos, São Paulo", link: "https://www.instagram.com/reel/DeafI9kOXD7/" }
   ],
 
   // soNoInstagram: true = o Instagram não deixa tocar fora dele; o clique abre o Reel
@@ -1913,20 +1963,30 @@ const DADOS = {
       { titulo: "Fondue romântico", local: "São Paulo", link: "https://www.instagram.com/reel/DPuTJRuDkJv/" },
       { titulo: "Maitena", local: "Argentina", link: "https://www.instagram.com/reel/DgOQcGPuZ-k/" },
       { titulo: "Pizzaria com DJ", local: "São Paulo", link: "https://www.instagram.com/reel/DglUf1IOIOT/" },
-      { titulo: "Sushi à vontade", local: "São Paulo", link: "https://www.instagram.com/reel/DbMs90TO1gv/" }
+      { titulo: "Sushi à vontade", local: "São Paulo", link: "https://www.instagram.com/reel/DbMs90TO1gv/" },
+      { titulo: "Itália no Brasil", local: "Mooca, São Paulo", link: "https://www.instagram.com/reel/DaVnBxbJJc_/" },
+      { titulo: "Hambúrguer artesanal", local: "Tag Burger", link: "https://www.instagram.com/reel/DaiYkGduaEW/" },
+      { titulo: "Culinária asiática", local: "Pato de Pequim", link: "https://www.instagram.com/reel/DWHogKEDkNz/" },
+      { titulo: "Comida havaiana", local: "Poke", link: "https://www.instagram.com/reel/DQID3D3jhwj/" }
     ]},
     { nome: "Experiências", subnichos: [
       { nome: "Automotivas", videos: [
         { titulo: "Porsche Fest", local: "Evento", link: "https://www.instagram.com/reel/Dgk3h3aJHgp/" },
+        { titulo: "Férias com Sem Parar", local: "Viagem de carro", link: "https://www.instagram.com/reel/Dg5HYxUpBh1/" },
+        { titulo: "Tour pela BYD", local: "Visita", link: "https://www.instagram.com/reel/DRezLkHjkRq/" },
+        { titulo: "Test drive Mercedes", local: "Eletrolar Show", link: "https://www.instagram.com/reel/DaOOInypdlM/" },
+        { titulo: "Volta no Camaro", local: "Adrenalina", link: "https://www.instagram.com/reel/DakwMlFuFf8/", soNoInstagram: true },
         { titulo: "Drift", local: "Adrenalina", link: "https://www.instagram.com/reel/Dal4LMMuTRE/", soNoInstagram: true },
-        { titulo: "Museu de carros", local: "Passeio", link: "https://www.instagram.com/reel/DfcWHSfJVLe/" },
-        { titulo: "Tour pela BYD", local: "Visita", link: "https://www.instagram.com/reel/DRezLkHjkRq/" }
+        { titulo: "Museu de carros", local: "Passeio", link: "https://www.instagram.com/reel/DfcWHSfJVLe/" }
       ]},
       { nome: "Roteiros", videos: [
         { titulo: "Itaipu", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/Dg-m4RKp4fS/" },
         { titulo: "Experiência noturna", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/DgjGhrjOG0O/" },
         { titulo: "Aniversário na roda-gigante", local: "Yup Star, Foz do Iguaçu", link: "https://www.instagram.com/reel/DgShjttJkUN/" },
-        { titulo: "Bate e volta", local: "Serra Negra, SP", link: "https://www.instagram.com/reel/DfAKo0mp0lu/" }
+        { titulo: "Bate e volta", local: "Serra Negra, SP", link: "https://www.instagram.com/reel/DfAKo0mp0lu/" },
+        { titulo: "Show das Águas", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/Dgsop9PJyPr/" },
+        { titulo: "Parque gigante", local: "Big Land, Foz do Iguaçu", link: "https://www.instagram.com/reel/DgXrsNLJm87/" },
+        { titulo: "Desconto com Prime Gourmet", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/DgINWn9pSxe/" }
       ]},
       { nome: "Parques aquáticos", videos: [
         { titulo: "Aquamania", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/DgQCK-vpx_a/" },
@@ -1936,11 +1996,14 @@ const DADOS = {
       { nome: "Beleza", videos: [
         { titulo: "Drenagem", local: "Guarulhos", link: "https://www.instagram.com/reel/DfIQy54povc/" },
         { titulo: "Nail design", local: "Guarulhos", link: "https://www.instagram.com/reel/DfuKEfrxWEy/" },
-        { titulo: "Soneda", local: "Evento de influenciadores", link: "https://www.instagram.com/reel/DdKEWkwJH4H/", soNoInstagram: true },
-        { titulo: "Desincha", local: "Protocolo", link: "https://www.instagram.com/reel/DZxu6KcJW-h/" }
+        { titulo: "Desincha", local: "Protocolo", link: "https://www.instagram.com/reel/DZxu6KcJW-h/" },
+        { titulo: "Manutenção de mega", local: "Mega hair", link: "https://www.instagram.com/reel/Dc36bzsJVfN/" },
+        { titulo: "Skincare renovador", local: "Studio Michelle Simão", link: "https://www.instagram.com/reel/Db6P-AvpK2i/" },
+        { titulo: "Soneda", local: "Festa de influenciadoras", link: "https://www.instagram.com/reel/DhIoEyOhO7q/" },
+        { titulo: "Kamaleão Color", local: "Cor do cabelo", link: "https://www.instagram.com/reel/Db3xvkopH5y/" }
       ]}
     ]},
-    { nome: "Viagem", videos: [
+    { nome: "Hospedagens", videos: [
       { titulo: "Airbnb", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/Dgx5Am8pCKT/" },
       { titulo: "Hotel", local: "Foz do Iguaçu", link: "https://www.instagram.com/reel/DgaOROWpdQh/" },
       { titulo: "Pousada", local: "Maresias", link: "https://www.instagram.com/reel/DRuokCdDgvT/" },
@@ -2045,6 +2108,29 @@ Vistos|Visas|Visados
 Visas|Vistos|Visas
 Hotéis|Hotels|Hoteles
 Gastronomia|Gastronomy|Gastronomía
+Hospedagens|Stays|Hospedajes
+Hospedagem|Stays|Hospedaje
+Tipos de Hospedagens|Types of stays|Tipos de hospedajes
+Vídeos anteriores|Previous videos|Videos anteriores
+Próximos vídeos|Next videos|Próximos videos
+Festival da Porsche|Porsche festival|Festival de Porsche
+Itália no Brasil|Italy in Brazil|Italia en Brasil
+Hambúrguer artesanal|Craft burger|Hamburguesa artesanal
+Culinária asiática|Asian cuisine|Cocina asiática
+Pato de Pequim|Peking duck|Pato pekinés
+Comida havaiana|Hawaiian food|Comida hawaiana
+Férias com Sem Parar|Holidays with Sem Parar|Vacaciones con Sem Parar
+Viagem de carro|Road trip|Viaje en auto
+Test drive Mercedes|Mercedes test drive|Prueba de manejo Mercedes
+Volta no Camaro|A ride in a Camaro|Una vuelta en Camaro
+Show das Águas|Water show|Show de las Aguas
+Parque gigante|Giant playground|Parque gigante
+Desconto com Prime Gourmet|Discount with Prime Gourmet|Descuento con Prime Gourmet
+Manutenção de mega|Hair extension care|Mantenimiento de extensiones
+Mega hair|Hair extensions|Extensiones de cabello
+Skincare renovador|Renewing skincare|Skincare renovador
+Festa de influenciadoras|Influencer party|Fiesta de influencers
+Cor do cabelo|Hair color|Color de cabello
 Experiências|Experiences|Experiencias
 para viver|worth living|para vivir
 Passaporte|Passport|Pasaporte
