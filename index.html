@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amanda Persona · portfólio</title>
-<meta name="description" content="Amanda Persona, atriz, influencer e UGC creator em São Paulo. Vídeos para restaurantes, experiências, hotéis e viagens.">
+<meta name="description" content="Amanda Persona, atriz, influencer e UGC creator em São Paulo. Vídeos de gastronomia, experiências, hotéis e viagens.">
 
 <!-- Prévia do link (WhatsApp, Instagram...). Troque MEU-LINK pelo endereço do site depois de publicar. -->
-<meta property="og:title" content="Amanda Persona · conteúdo para restaurantes, experiências e hotéis">
+<meta property="og:title" content="Amanda Persona · conteúdo de gastronomia, experiências e hotéis">
 <meta property="og:description" content="Vídeos que despertam a vontade de estar lá. Conheça o portfólio.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://euamandapersona.github.io/">
@@ -1126,7 +1126,7 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
         <div class="pp-foto pp-f2" id="fotoTras2"></div>
         <ul class="carimbos">
           <li class="cb cb1"><small>check-in</small>Hotéis<small>✦ ✦ ✦ ✦ ✦</small></li>
-          <li class="cb cb2"><svg viewBox="0 0 90 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="28" r="23"/><circle cx="45" cy="28" r="14" stroke-width="2"/><path d="M10 5v11M5 5v9q0 6 5 6t5-6V5M10 20v31M78 51V5q8 6 7 24h-7"/></g></svg>Restaurantes<small>bon appétit</small></li>
+          <li class="cb cb2"><svg viewBox="0 0 90 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="28" r="23"/><circle cx="45" cy="28" r="14" stroke-width="2"/><path d="M10 5v11M5 5v9q0 6 5 6t5-6V5M10 20v31M78 51V5q8 6 7 24h-7"/></g></svg>Gastronomia<small>bon appétit</small></li>
           <li class="cb cb3"><svg viewBox="0 0 80 92" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 4C18 4 8 20 8 34c0 16 16 24 23 36h18c7-12 23-20 23-36C72 20 62 4 40 4Z"/><path d="M40 4C28 14 26 48 35 70M40 4c12 10 14 44 5 66" stroke-width="2.2"/><path d="M33 70l2 8M47 70l-2 8M33 78h14v10H33z"/></g></svg>Experiências<small>para viver</small></li>
         </ul>
       </div>
@@ -1193,7 +1193,7 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
     <h2 class="tit serif centro">Dois olhares, a mesma <span class="cur">experiência</span></h2>
     <p class="casal-sub">Também gravo em casal, para mostrar como é viver o seu espaço a dois.</p>
     <div class="casal-fotos">
-      <figure><img src="midia/casal-restaurante.jpg" width="720" height="900" loading="lazy" alt="Amanda e o esposo segurando duas pizzas em um restaurante"><figcaption>Restaurantes</figcaption></figure>
+      <figure><img src="midia/casal-restaurante.jpg" width="720" height="900" loading="lazy" alt="Amanda e o esposo segurando duas pizzas em um restaurante"><figcaption>Gastronomia</figcaption></figure>
       <figure><img src="midia/casal-experiencia.jpg" width="720" height="900" loading="lazy" alt="Amanda e o esposo de capacete, prontos para a tirolesa"><figcaption>Experiências</figcaption></figure>
       <figure><img src="midia/casal-viagem.jpg" width="720" height="900" loading="lazy" alt="Amanda e o esposo de braços abertos em frente às cataratas"><figcaption>Viagens</figcaption></figure>
     </div>
@@ -1625,7 +1625,7 @@ function montarVideos(D) {
   document.getElementById('conexoes').addEventListener('click', e => {
     const b = e.target.closest('.etiq'); if (b) mostrarNicho(document.querySelector('.linha[aria-selected="true"]').dataset.slug, b.dataset.slug);
   });
-  // link direto: ?c=restaurantes ou ?c=beleza
+  // link direto: ?c=gastronomia ou ?c=beleza
   const c = slug(new URLSearchParams(location.search).get('c') || '');
   const dono = D.nichos.find(n => slug(n.nome) === c || (n.subnichos || []).some(s => slug(s.nome) === c));
   mostrarNicho(slug((dono || D.nichos[0]).nome), c);
@@ -1779,7 +1779,7 @@ const DADOS = {
   cidade: "São Paulo",
 
   // Seus nichos em uma linha (aparece na capa e no Sobre)
-  nichosResumo: "restaurantes, experiências, hotéis e viagens",
+  nichosResumo: "gastronomia, experiências, hotéis e viagens",
 
   // Frase curta do que você faz pela marca
   frase: "Transformo sabores, experiências e hospedagens em vídeos que despertam a vontade de estar lá.",
@@ -1852,7 +1852,7 @@ const DADOS = {
 
   // Seus 4 melhores vídeos (link do Reel). titulo: nome · local: linha menor
   destaques: [
-    { titulo: "Sugri", local: "Restaurante", link: "https://www.instagram.com/reel/De13YiXJMRe/" },
+    { titulo: "Sugri", local: "Gastronomia", link: "https://www.instagram.com/reel/De13YiXJMRe/" },
     { titulo: "Maremar", local: "Ilhabela", link: "https://www.instagram.com/reel/DRQe2J2jk06/" },
     { titulo: "Cataratas Park", local: "Hotel em Foz do Iguaçu", link: "https://www.instagram.com/reel/DgaOROWpdQh/" },
     { titulo: "Luz Travel", local: "Agência de turismo", link: "https://www.instagram.com/reel/DgNZAFxObhA/" }
@@ -1860,9 +1860,9 @@ const DADOS = {
 
   // soNoInstagram: true = o Instagram não deixa tocar fora dele; o clique abre o Reel
   // Nichos do painel de embarque. Um nicho tem "videos" OU "subnichos".
-  // O link direto de cada um é o seu site + ?c=nome (ex.: ?c=restaurantes ou ?c=beleza)
+  // O link direto de cada um é o seu site + ?c=nome (ex.: ?c=gastronomia ou ?c=beleza)
   nichos: [
-    { nome: "Restaurantes", videos: [
+    { nome: "Gastronomia", videos: [
       { titulo: "Fondue romântico", local: "São Paulo", link: "https://www.instagram.com/reel/DPuTJRuDkJv/" },
       { titulo: "Maitena", local: "Argentina", link: "https://www.instagram.com/reel/DgOQcGPuZ-k/" },
       { titulo: "Pizzaria com DJ", local: "São Paulo", link: "https://www.instagram.com/reel/DglUf1IOIOT/" },
@@ -1997,7 +1997,7 @@ fale comigo|contact me|contáctame
 Vistos|Visas|Visados
 Visas|Vistos|Visas
 Hotéis|Hotels|Hoteles
-Restaurantes|Restaurants|Restaurantes
+Gastronomia|Gastronomy|Gastronomía
 Experiências|Experiences|Experiencias
 para viver|worth living|para vivir
 Passaporte|Passport|Pasaporte
@@ -2015,7 +2015,6 @@ presença de atriz|an actress's presence|presencia de actriz
 O seu espaço já tem uma história. Eu entro em cena para contar e destacar cada detalhe dessa experiência.|Your place already has a story. I step in to tell it and bring out every detail of the experience.|Tu espacio ya tiene una historia. Yo entro en escena para contarla y destacar cada detalle de esa experiencia.
 Meus melhores|My best|Mis mejores
 vídeos|videos|videos
-Restaurante|Restaurant|Restaurante
 Hotel em Foz do Iguaçu|Hotel in Foz do Iguaçu|Hotel en Foz do Iguaçu
 Agência de turismo|Travel agency|Agencia de turismo
 Meus|My|Mi
