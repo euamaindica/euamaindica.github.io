@@ -1077,9 +1077,9 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
 :lang(es) .linha:hover .l-status::after{content:'Embarcar →'}
 @media (max-width:640px){.menu-direita{gap:8px}.idiomas button{padding:14px 6px 12px}}
 @media (min-width:961px){.menu .pilula{padding-left:18px;padding-right:18px}.menu-direita{gap:10px}}
-@media (min-width:961px) and (max-width:1239px){#redesMenu{display:none}.menu-links{gap:12px}.menu-links a{letter-spacing:.03em}.idiomas button{padding-left:5px;padding-right:5px}}
+@media (min-width:961px) and (max-width:1239px){.menu-links{gap:12px}.menu-links a{letter-spacing:.03em}.idiomas button{padding-left:5px;padding-right:5px}}
 @media (max-width:640px){:lang(es) .painel-av{display:none}}
-@media (min-width:1240px){.menu-links{gap:14px}.menu-links a{letter-spacing:.05em}}
+@media (min-width:1240px){.menu-links{gap:24px}.menu-links a{letter-spacing:.09em}}
 /* ===== FORMULÁRIO ===== */
 .pedir{background:var(--creme);padding:90px 0 100px;scroll-margin-top:20px}
 .pedir .tit{display:block;text-align:center}
@@ -1119,7 +1119,6 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
       <li class="so-cel"><a href="#depoimentos-clientes">Depoimentos</a></li>
       <li><a href="#servicos">Serviços</a></li>
       <li class="so-cel"><a href="#fale">Fale comigo</a></li>
-      <li class="redes" id="redesMenu"></li>
     </ul>
     <div class="menu-direita">
       <div class="idiomas" role="group" aria-label="Idioma / Language"><button data-l="pt" lang="pt-BR" title="Português">PT</button><button data-l="en" lang="en" title="English">EN</button><button data-l="es" lang="es" title="Español">ES</button></div>
@@ -1559,7 +1558,7 @@ function montar() {
   const bloco = `<div class="faixa-item">${D.parceiros.map(p => `<img src="midia/parceiros/${esc(p.logo)}.jpg" alt="${esc(p.nome)}" width="104" height="104">`).join('')}</div>`;
   document.getElementById('faixa').innerHTML = bloco + bloco.replace('class="faixa-item"', 'class="faixa-item" aria-hidden="true"');
 
-  document.getElementById('redesMenu').innerHTML = document.getElementById('redesFim').innerHTML = redes();
+  document.getElementById('redesFim').innerHTML = redes();
   montarResultado(D.resultado);
   montarAudiencia(D.audiencia);
   montarVideos(D);
