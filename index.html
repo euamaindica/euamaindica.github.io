@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://euamaindica.github.io/">
 <meta property="og:image" content="https://euamaindica.github.io/midia/capa.jpg">
 
+<link rel="preload" as="image" href="midia/parceiros/logos.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Josefin+Sans:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -1099,6 +1100,8 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
 .pedido-ok{max-width:620px;margin:0 auto;background:#fff;border-radius:16px;padding:44px 30px;text-align:center;font-size:18px;outline:0}
 .pedido-ok p{font:600 40px/1.1 var(--mao2);color:var(--terracota);margin:0 0 10px}
 @media (max-width:640px){.pedir{padding:70px 0 80px}.pedido{grid-template-columns:minmax(0,1fr);padding:26px 20px;gap:16px}.pedido .btn{width:100%}}
+.faixa-item .lg{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px var(--creme);flex:none;background:var(--creme) url(midia/parceiros/logos.jpg) 0 0/500% auto}
+@media (max-width:640px){.faixa-item .lg{width:84px;height:84px}}
 </style>
 <!-- Umami: conta as visitas do site no ar (a prévia no computador não conta) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="85ef8832-03af-49fb-b134-4ed2811703c3" data-domains="euamaindica.github.io"></script>
@@ -1555,7 +1558,7 @@ function montar() {
   document.getElementById('sobreTexto').innerHTML = D.sobreTexto.map(p =>
     `<p>${txt(p.texto, p.dica)}</p>`).join('');
   // FAIXA (marcas atendidas rolando)
-  const bloco = `<div class="faixa-item">${D.parceiros.map(p => `<img src="midia/parceiros/${esc(p.logo)}.jpg" alt="${esc(p.nome)}" width="104" height="104">`).join('')}</div>`;
+  const bloco = `<div class="faixa-item">${D.parceiros.map((p, i) => `<span class="lg" role="img" aria-label="${esc(p.nome)}" style="background-position:${i % 5 * 25}% ${Math.floor(i / 5) * 100 / (Math.ceil(D.parceiros.length / 5) - 1)}%"></span>`).join('')}</div>`;
   document.getElementById('faixa').innerHTML = bloco + bloco.replace('class="faixa-item"', 'class="faixa-item" aria-hidden="true"');
 
   document.getElementById('redesFim').innerHTML = redes();
@@ -1621,11 +1624,19 @@ function lerLink(link) {
   if (m) return { tipo: 'yt', id: m[1], url: `https://www.youtube.com/shorts/${m[1]}` };
   return null;
 }
+// os vídeos esperam os logos chegarem (no máximo 1,5 s), para a faixa aparecer logo
+let logosProntos = false;
+function liberarVideos() {
+  if (logosProntos) return;
+  logosProntos = true;
+  document.querySelectorAll('iframe[data-src]').forEach(f => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
+}
+{ const l = new Image(); l.onload = l.onerror = liberarVideos; l.src = 'midia/parceiros/logos.jpg'; setTimeout(liberarVideos, 1500); }
 function quadro(v) {
   const l = lerLink(v.link);
   if (!l) return `<div class="media">${lacuna('🎬', 'link do vídeo')}</div>`;
   const capa = l.tipo === 'ig'
-    ? `<iframe class="reel" src="https://www.instagram.com/reel/${l.id}/embed/" title="" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>`
+    ? `<iframe class="reel" ${logosProntos ? "src" : "data-src"}="https://www.instagram.com/reel/${l.id}/embed/" title="" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>`
     : `<img class="yt" src="https://i.ytimg.com/vi/${l.id}/oardefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${l.id}/hqdefault.jpg'"><span class="yt-play" aria-hidden="true"></span>`;
   return `<div class="media" role="button" tabindex="0" data-link="${esc(v.link)}"${v.soNoInstagram ? " data-fora" : ""} data-titulo="${esc(v.titulo)}" aria-label="Assistir: ${esc(v.titulo)}, ${esc(v.local)}">${capa}</div>`;
 }
@@ -1872,7 +1883,7 @@ const DADOS = {
     numeros: [[81569, "contas alcançadas"], [3531, "compartilhamentos"], [1451, "salvamentos"], [3905, "curtidas"]]
   },
 
-  // Logos que correm na faixa (arquivos em midia/parceiros)
+  // Logos que correm na faixa. Todos ficam em uma imagem só (midia/parceiros/logos.jpg), 5 por linha, nesta mesma ordem
   parceiros: [
     { nome: "Luz Travel", logo: "luz-travel" }, { nome: "Thermas da Mata", logo: "thermas-da-mata" }, { nome: "Prime Gourmet Foz do Iguaçu", logo: "prime-gourmet" },
     { nome: "La Dolce Vita da Elisa", logo: "la-dolce-vita" }, { nome: "El Pelegrino Parrilla", logo: "el-pelegrino" },
