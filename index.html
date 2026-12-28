@@ -1080,6 +1080,25 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
 @media (min-width:961px) and (max-width:1239px){#redesMenu{display:none}.menu-links{gap:12px}.menu-links a{letter-spacing:.03em}.idiomas button{padding-left:5px;padding-right:5px}}
 @media (max-width:640px){:lang(es) .painel-av{display:none}}
 @media (min-width:1240px){.menu-links{gap:14px}.menu-links a{letter-spacing:.05em}}
+/* ===== FORMULÁRIO ===== */
+.pedir{background:var(--creme);padding:90px 0 100px;scroll-margin-top:20px}
+.pedir .tit{display:block;text-align:center}
+.pedir-sub{text-align:center;font-size:18px;margin:12px 0 34px}
+.pedido{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;max-width:820px;margin:0 auto;background:#fff;border-radius:16px;padding:36px 40px;box-shadow:0 22px 44px -28px rgba(43,36,30,.45)}
+.pedido .todo{grid-column:1/-1}
+.pedido label{display:grid;gap:7px;font:600 15px/1.3 var(--texto);color:var(--oliva);min-width:0}
+.pedido input,.pedido select,.pedido textarea{font:400 17px/1.4 var(--texto);color:#2b241e;width:100%;min-width:0;padding:13px 14px 11px;border:1px solid #b9a98f;border-radius:8px;background:var(--creme);-webkit-appearance:none;appearance:none}
+.pedido select{padding-right:40px;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A9532E' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 15px center/12px}
+.pedido textarea{resize:vertical;min-height:120px}
+.pedido input:focus,.pedido select:focus,.pedido textarea:focus{outline:2px solid var(--terracota);outline-offset:1px}
+.pedido .gotcha{position:absolute;left:-9999px}
+.pedido .btn{justify-self:center;margin:6px 0 0;min-width:240px;justify-content:center;text-align:center;cursor:pointer;background:var(--terracota);border-color:var(--terracota);color:var(--creme)}
+.pedido .btn:disabled{opacity:.65;cursor:wait}
+.pedido-nota{text-align:center;font-size:14px;color:#5b5047;margin:0}
+.pedido-erro{text-align:center;font-size:16px}.pedido-erro[hidden]{display:none}.pedido-erro a{color:var(--terracota);font-weight:700}
+.pedido-ok{max-width:620px;margin:0 auto;background:#fff;border-radius:16px;padding:44px 30px;text-align:center;font-size:18px;outline:0}
+.pedido-ok p{font:600 40px/1.1 var(--mao2);color:var(--terracota);margin:0 0 10px}
+@media (max-width:640px){.pedir{padding:70px 0 80px}.pedido{grid-template-columns:minmax(0,1fr);padding:26px 20px;gap:16px}.pedido .btn{width:100%}}
 </style>
 <!-- Umami: conta as visitas do site no ar (a prévia no computador não conta) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="85ef8832-03af-49fb-b134-4ed2811703c3" data-domains="euamaindica.github.io"></script>
@@ -1104,7 +1123,7 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
     </ul>
     <div class="menu-direita">
       <div class="idiomas" role="group" aria-label="Idioma / Language"><button data-l="pt" lang="pt-BR" title="Português">PT</button><button data-l="en" lang="en" title="English">EN</button><button data-l="es" lang="es" title="Español">ES</button></div>
-      <a href="#fale" class="pilula">fale comigo</a>
+      <a href="#pedido" class="pilula">fale comigo</a>
       <button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLinks">☰</button>
     </div>
     <div class="voo" id="voo" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
@@ -1286,7 +1305,6 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
       <h2 class="bora serif">Vamos criar <span class="cur">juntos?</span></h2>
       <p class="contato-sub">Conte sobre o seu espaço, as datas e o que você quer divulgar. Eu retorno com uma ideia de roteiro e uma proposta.</p>
       <div class="botoes" id="contatoBotoes"></div>
-      <div id="formArea"></div>
     </div>
     <div>
       <div class="embarque">
@@ -1297,6 +1315,15 @@ main .tit,main .sobre-tit,main .quatro-tit,main .painel-topo h2,.ultima .fecho{f
       </div>
       <div class="duvidas" id="duvidas"></div>
     </div>
+  </div>
+</section>
+
+<!-- FORMULÁRIO (os pedidos chegam no Formspree) -->
+<section class="pedir" id="pedido">
+  <div class="wrap">
+    <h2 class="tit serif centro">Conte sobre a <span class="cur">sua marca</span></h2>
+    <p class="pedir-sub">Preencha em um minuto e eu respondo com uma ideia para o seu vídeo.</p>
+    <div id="formArea"></div>
   </div>
 </section>
 </main>
@@ -1696,36 +1723,44 @@ function montarFormulario(c) {
     return;
   }
   area.innerHTML = `
-    <form class="form" id="orcamento">
-      <h3>Solicite uma proposta</h3>
-      <label>Seu nome<input name="nome" required autocomplete="name"></label>
-      <div class="linha2">
-        <label>Empresa<input name="empresa" required autocomplete="organization"></label>
-        <label>Produto<input name="produto" required></label>
-      </div>
-      <div class="linha2">
-        <label>Prazo<input name="prazo" required placeholder="ex.: até dia 20"></label>
-        <label>WhatsApp<input name="whatsapp" required type="tel" autocomplete="tel" inputmode="tel"></label>
-      </div>
+    <form class="pedido" id="orcamento">
+      <label><span>Seu nome</span><input name="nome" required autocomplete="name" maxlength="100"></label>
+      <label><span>Nome da marca</span><input name="marca" required autocomplete="organization" maxlength="100"></label>
+      <label><span>E-mail</span><input name="email" type="email" required autocomplete="email" maxlength="150"></label>
+      <label><span>WhatsApp (opcional)</span><input name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></label>
+      <label class="todo"><span>O que vamos gravar?</span><select name="tipo" required>
+        <option value="">Escolha uma opção</option>
+        <option value="Gastronomia">Gastronomia</option>
+        <option value="Experiências">Experiências</option>
+        <option value="Viagem">Viagem</option>
+        <option value="Evento">Evento</option>
+        <option value="Outro">Outro</option>
+      </select></label>
+      <label class="todo"><span>Sua ideia, datas e cidade</span><textarea name="mensagem" rows="4" required maxlength="2000"></textarea></label>
       <div class="gotcha" aria-hidden="true"><label>Não preencha<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn" type="submit">Enviar pedido</button>
-      <div class="form-erro" id="formErro" hidden></div>
+      <button class="btn todo" type="submit"><span>Enviar pedido</span></button>
+      <div class="pedido-erro todo" id="formErro" role="alert" hidden></div>
+      <p class="pedido-nota todo">Uso seus dados só para responder ao seu pedido.</p>
     </form>`;
   const form = document.getElementById('orcamento');
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const botao = form.querySelector('button[type=submit]');
-    botao.disabled = true; botao.textContent = 'Enviando...';
+    const botao = form.querySelector('button[type=submit]'), erro = document.getElementById('formErro');
+    const dados = new FormData(form);
+    dados.append('_subject', `Novo pedido pelo portfólio: ${dados.get('marca')}`);
+    dados.append('idioma do site', document.documentElement.lang);
+    erro.hidden = true; botao.disabled = true; botao.innerHTML = '<span>Enviando...</span>';
     try {
-      const r = await fetch(DADOS.formspree, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+      const r = await fetch(DADOS.formspree, { method: 'POST', body: dados, headers: { 'Accept': 'application/json' } });
       if (!r.ok) throw new Error('falhou');
-      area.innerHTML = '<p class="form-ok">Recebi! Te chamo em breve.</p>';
+      area.innerHTML = '<div class="pedido-ok" role="status" tabindex="-1"><p>Recebi o seu pedido!</p><span>Vou responder em breve, pelo e-mail ou pelo WhatsApp.</span></div>';
+      area.firstElementChild.focus({ preventScroll: true });
+      area.scrollIntoView({ block: 'center' });
+      try { window.umami && window.umami.track('pedido-enviado'); } catch (_) {}
     } catch (_) {
-      const erro = document.getElementById('formErro');
-      erro.hidden = false;
-      erro.innerHTML = `<p>Não consegui enviar agora. Me chama direto:</p>` +
-        (c ? `<a class="btn limao" href="${esc(c.href)}" target="_blank" rel="noopener">${c.rotulo}</a>` : '');
-      botao.disabled = false; botao.textContent = 'Tentar de novo';
+      erro.innerHTML = '<p>Não consegui enviar agora. Fale comigo direto:</p>' +
+        `<a href="${esc(DADOS.linkProposta)}" target="_blank" rel="noopener">WhatsApp</a>`;
+      erro.hidden = false; botao.disabled = false; botao.innerHTML = '<span>Tentar de novo</span>';
     }
   });
 }
@@ -1772,7 +1807,7 @@ const DADOS = {
   site: "",
 
   // Endereço do formulário do Formspree (ex.: https://formspree.io/f/abcdwxyz). Vazio = sem formulário
-  formspree: "",
+  formspree: "https://formspree.io/f/mdezbgbr",
 
   // ID do site no Umami (ex.: 1a2b3c4d-...). Vazio = sem métricas
   umami: "",
@@ -2108,6 +2143,24 @@ Para|To|Para
 a sua marca|your brand|tu marca
 Transformo sabores, experiências e hospedagens em vídeos que despertam a vontade de estar lá.|I turn flavors, experiences and stays into videos that make people want to be there.|Transformo sabores, experiencias y hospedajes en videos que despiertan las ganas de estar ahí.
 Ver meu Instagram|See my Instagram|Ver mi Instagram
+Conte sobre a|Tell me about|Cuéntame sobre
+sua marca|your brand|tu marca
+Preencha em um minuto e eu respondo com uma ideia para o seu vídeo.|Fill it in within a minute and I'll reply with an idea for your video.|Complétalo en un minuto y te respondo con una idea para tu video.
+Seu nome|Your name|Tu nombre
+Nome da marca|Brand name|Nombre de la marca
+E-mail|Email|Correo electrónico
+WhatsApp (opcional)|WhatsApp (optional)|WhatsApp (opcional)
+O que vamos gravar?|What shall we film?|¿Qué vamos a grabar?
+Escolha uma opção|Choose an option|Elige una opción
+Outro|Other|Otro
+Sua ideia, datas e cidade|Your idea, dates and city|Tu idea, fechas y ciudad
+Enviar pedido|Send request|Enviar solicitud
+Enviando...|Sending...|Enviando...
+Tentar de novo|Try again|Intentar de nuevo
+Uso seus dados só para responder ao seu pedido.|I only use your details to reply to your request.|Uso tus datos solo para responder a tu solicitud.
+Recebi o seu pedido!|I got your request!|¡Recibí tu solicitud!
+Vou responder em breve, pelo e-mail ou pelo WhatsApp.|I'll reply soon by email or WhatsApp.|Te responderé pronto por correo o WhatsApp.
+Não consegui enviar agora. Fale comigo direto:|It couldn't be sent right now. Contact me directly:|No se pudo enviar ahora. Escríbeme directamente:
 Solicitar proposta|Request a quote|Pedir propuesta
 Em São Paulo, com disponibilidade para viajar|Based in São Paulo, available to travel|En São Paulo, con disponibilidad para viajar
 Evento|Event|Evento
